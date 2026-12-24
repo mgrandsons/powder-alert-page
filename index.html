@@ -114,8 +114,6 @@ table.grid{border-collapse:collapse;width:100%;min-width:880px;background:var(--
 .gzm-map{width:100%;height:100%}
 .gzm-msg{position:absolute;inset:auto 0 45% 0;text-align:center;color:#fff;font-size:14px;margin:0}
 .gzm-all{width:auto!important;padding:0 10px!important;font:600 12.5px/29px Archivo,system-ui,sans-serif;color:var(--ink)}
-.gzm-gx[aria-pressed=true]{background:var(--ink)!important;color:#fff}
-.gz-gx span:last-child{flex-basis:100%;max-width:70ch}
 .gzb{display:flex;align-items:center;gap:6px;background:none;border:0;padding:0;cursor:pointer;font:inherit}
 .gzb i{width:32px;height:32px;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:20px;font-stretch:80%;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.55)}
 .gzb span{font-size:13px;font-weight:700;font-stretch:90%;color:#fff;text-shadow:0 0 4px #000,0 1px 2px #000,0 0 1px #000;white-space:nowrap}
@@ -452,7 +450,7 @@ var T = {
     hist_h:'Cómo ha cambiado la previsión', hist_note:'Cm en la cota alta en cada parte de Slack.',
     ground_st_h:'Nieve en el suelo ahora',
     map_h:'Dónde va a nevar', map_sub:'El tamaño y el color indican los cm de los 3 días más nevados.',
-    ground_h:'Nieve en el suelo y aludes', ground_sub:'Sobre la foto de satélite: en blanco, la nieve que ve el satélite; cada zona del Pirineo catalán, con el color de su peligro de aludes; y en círculos, los centímetros de nieve que miden ahora las estaciones automáticas. Toca una zona para ver dónde hay nieve. Andorra y la parte francesa no salen en estos datos. La foto de fondo es del mismo día que la nieve; muy de cerca pasa a una de archivo. El botón «Grosor de nieve» pinta cuántos centímetros hay, estimados con las estaciones, el relieve y el satélite.', g_all:'Ver las 7 zonas', g_gruix:'Grosor de nieve', g_leg_snow:'Nieve vista por el satélite', g_leg_cm:'Grosor de nieve ahora, en cm (estaciones del Meteocat). Toca uno para ver más.', coop:['Usa Ctrl + rueda para hacer zoom','Usa ⌘ + rueda para hacer zoom','Usa dos dedos para mover el mapa'], x_none:'Sin nieve', x_24:function(d){return d===0?'igual que hace 24 h':(d>0?'+':'−')+Math.abs(d)+' cm en 24 h';}, x_ago:function(m){return m<60?'Lectura de hace '+m+' min':'Lectura de hace '+Math.round(m/60)+' h';},
+    ground_h:'Nieve en el suelo y aludes', ground_sub:'Sobre la foto de satélite: en blanco, la nieve que ve el satélite; cada zona del Pirineo catalán, con el color de su peligro de aludes; y en círculos, los centímetros de nieve que miden ahora las estaciones automáticas. Toca una zona para ver dónde hay nieve. Andorra y la parte francesa no salen en estos datos. La foto de fondo es del mismo día que la nieve; muy de cerca pasa a una de archivo.', g_all:'Ver las 7 zonas', g_leg_snow:'Nieve vista por el satélite', g_leg_cm:'Grosor de nieve ahora, en cm (estaciones del Meteocat). Toca uno para ver más.', coop:['Usa Ctrl + rueda para hacer zoom','Usa ⌘ + rueda para hacer zoom','Usa dos dedos para mover el mapa'], x_none:'Sin nieve', x_24:function(d){return d===0?'igual que hace 24 h':(d>0?'+':'−')+Math.abs(d)+' cm en 24 h';}, x_ago:function(m){return m<60?'Lectura de hace '+m+' min':'Lectura de hace '+Math.round(m/60)+' h';},
     g_nob:'Hoy no hay boletín de aludes para esta zona.', g_bul:'Leer el boletín oficial (ICGC)', g_where:'Dónde hay nieve', g_zone:'Zona del boletín', g_none:'sin boletín', g_res:'Estaciones',
     g_trend:function(a){return a.prev == null ? '' : a.prev === a.grade ? 'Igual que ayer.' : (a.grade > a.prev ? 'Sube' : 'Baja') + ' desde ' + a.prev + ' (' + L.grades[a.prev].slice(2).toLowerCase() + ') ayer.';},
     dmean:['','Las placas de nieve están bien asentadas. Solo hay riesgo con mucha sobrecarga en pendientes muy fuertes.','Cuidado en pendientes fuertes, sobre todo en las orientaciones y alturas que señala el boletín.','Situación crítica: el paso de una sola persona puede soltar un alud. Evita las pendientes fuertes si no sabes evaluar el manto.','Situación muy crítica: aludes probables incluso en pendientes moderadas. Mejor no salir de las pistas abiertas.','Situación extraordinaria: grandes aludes espontáneos. Quédate en zonas seguras.'],
@@ -492,7 +490,7 @@ var T = {
     hist_h:'How the forecast has changed', hist_note:'Cm at the top in each Slack update.',
     ground_st_h:'Snow on the ground now',
     map_h:'Where it will snow', map_sub:'Size and colour show the cm of the snowiest 3 days.',
-    ground_h:'Snow on the ground and avalanches', ground_sub:'On the satellite photo: in white, the snow the satellite sees; each zone of the Catalan Pyrenees, in the colour of its avalanche danger; and in circles, the centimetres of snow the automatic stations measure right now. Tap a zone to see where the snow is. Andorra and the French side are not in this data. The background photo is from the same day as the snow; very close up it switches to an archive one. The «Snow depth» button paints how many centimetres there are, estimated from the stations, the terrain and the satellite.', g_all:'Show all 7 zones', g_gruix:'Snow depth', g_leg_snow:'Snow seen by the satellite', g_leg_cm:'Snow depth now, in cm (Meteocat stations). Tap one for more.', coop:['Use Ctrl + scroll to zoom','Use ⌘ + scroll to zoom','Use two fingers to move the map'], x_none:'No snow', x_24:function(d){return d===0?'same as 24 h ago':(d>0?'+':'−')+Math.abs(d)+' cm in 24 h';}, x_ago:function(m){return m<60?'Read '+m+' min ago':'Read '+Math.round(m/60)+' h ago';},
+    ground_h:'Snow on the ground and avalanches', ground_sub:'On the satellite photo: in white, the snow the satellite sees; each zone of the Catalan Pyrenees, in the colour of its avalanche danger; and in circles, the centimetres of snow the automatic stations measure right now. Tap a zone to see where the snow is. Andorra and the French side are not in this data. The background photo is from the same day as the snow; very close up it switches to an archive one.', g_all:'Show all 7 zones', g_leg_snow:'Snow seen by the satellite', g_leg_cm:'Snow depth now, in cm (Meteocat stations). Tap one for more.', coop:['Use Ctrl + scroll to zoom','Use ⌘ + scroll to zoom','Use two fingers to move the map'], x_none:'No snow', x_24:function(d){return d===0?'same as 24 h ago':(d>0?'+':'−')+Math.abs(d)+' cm in 24 h';}, x_ago:function(m){return m<60?'Read '+m+' min ago':'Read '+Math.round(m/60)+' h ago';},
     g_nob:'No avalanche bulletin for this zone today.', g_bul:'Read the official bulletin (ICGC)', g_where:'Where the snow is', g_zone:'Bulletin zone', g_none:'no bulletin', g_res:'Resorts',
     g_trend:function(a){return a.prev == null ? '' : a.prev === a.grade ? 'Same as yesterday.' : (a.grade > a.prev ? 'Up' : 'Down') + ' from ' + a.prev + ' (' + L.grades[a.prev].slice(2).toLowerCase() + ') yesterday.';},
     dmean:['','The snowpack is generally well bonded. Only heavy loads on very steep slopes can trigger avalanches.','Take care on steep slopes, especially at the aspects and heights the bulletin names.','Critical: a single person can trigger an avalanche. Avoid steep slopes unless you can assess the snowpack.','Very critical: avalanches likely even on moderate slopes. Better to stay on open pistes.','Extraordinary: large spontaneous avalanches. Stay in safe areas.'],
@@ -1377,28 +1375,6 @@ function gxKey(R) {
   return GXCOL.map(function (c, i) { return '<span><i style="background:' + rgb(c[1]) + '"></i>' + c[0] + (i === GXCOL.length - 1 ? '+' : '') + '</span>'; }).join('') +
     ' cm<span>' + esc(L.leg_gruix(R.n, R.date ? fmt(R.date, { day: 'numeric', month: 'long' }) : '', Math.round(R.err || 25))) + '</span>';
 }
-// The depth on the zone map: the same estimate as the 3D map layer, drawn under the zone outlines. Worked out once per page.
-function gzGruix(m, box, btn) {
-  var on = btn.getAttribute('aria-pressed') !== 'true', key = box.querySelector('.gz-gx');
-  btn.setAttribute('aria-pressed', String(on)); key.hidden = !on;
-  // the danger tint of the zones would muddy the depth colours: only the outlines stay while it is shown
-  if (m.getLayer('gz-fill')) { m.setPaintProperty('gz-fill', 'fill-opacity', on ? 0 : ['case', ['boolean', ['feature-state', 'sel'], false], 0.2, 0.1]); }
-  if (m.getLayer('gz-gruix')) { m.setLayoutProperty('gz-gruix', 'visibility', on ? 'visible' : 'none'); return; }
-  if (!on) { return; }
-  key.innerHTML = '<span>' + esc(L.gx_load) + '</span>';
-  GX.p = GX.p || gxCompute(!!(window.matchMedia && window.matchMedia('(max-width:760px)').matches));
-  GX.p.then(function (R) {
-    if (GZ.map !== m) { return; }
-    if (!m.getSource('gz-gruix')) {
-      m.addSource('gz-gruix', { type: 'canvas', canvas: R.cv, coordinates: R.coords, animate: false });
-      m.addLayer({ id: 'gz-gruix', type: 'raster', source: 'gz-gruix', layout: { visibility: btn.getAttribute('aria-pressed') === 'true' ? 'visible' : 'none' }, paint: { 'raster-opacity': 0.9, 'raster-fade-duration': 0 } }, 'gz-fill');
-    }
-    key.innerHTML = gxKey(R);
-  }).catch(function () {
-    GX.p = null; key.innerHTML = '<span>' + esc(L.gx_fail) + '</span>'; btn.setAttribute('aria-pressed', 'false');
-    if (m.getLayer('gz-fill')) { m.setPaintProperty('gz-fill', 'fill-opacity', ['case', ['boolean', ['feature-state', 'sel'], false], 0.2, 0.1]); }
-  });
-}
 // A nivomarti relief tile (p_ slope or s_ sun) painted on a canvas with our colours
 function paintTile(kind, im) {
   var c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
@@ -2199,7 +2175,7 @@ function zoneMap() {
   ZUNION.forEach(function (r0) { var r = r0.slice(); if (ringArea(r) > 0) { r.reverse(); } holes.push(r); });
   var mask = { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [world].concat(holes) } };
   var leg = '<div class="gz-leg">' + [1, 2, 3, 4, 5].map(function (k) { return '<span><i style="background:' + AVC[k] + '"></i>' + esc(L.grades[k]) + '</span>'; }).join('') +
-    '<span><i style="background:#9AA39A"></i>' + esc(L.g_none) + '</span></div><div class="gz-leg"><span><i style="background:#fff;border-color:#2A2723"></i><b class="gz-snowd">' + esc(L.g_leg_snow) + '</b></span><span><i class="gz-xd">40</i>' + esc(L.g_leg_cm) + '</span></div><div class="gz-leg gz-gx" hidden></div>';
+    '<span><i style="background:#9AA39A"></i>' + esc(L.g_none) + '</span></div><div class="gz-leg"><span><i style="background:#fff;border-color:#2A2723"></i><b class="gz-snowd">' + esc(L.g_leg_snow) + '</b></span><span><i class="gz-xd">40</i>' + esc(L.g_leg_cm) + '</span></div>';
   box.innerHTML = '<div class="gzm"><div class="gzm-map"></div><p class="gzm-msg">' + esc(L.map_load) + '</p></div>' + leg;
   var el = box.querySelector('.gzm-map');
   loadMapLib().then(function () {
@@ -2259,10 +2235,6 @@ function zoneMap() {
       all7.innerHTML = '<button type="button" class="gzm-all">' + esc(L.g_all) + '</button>';
       all7.querySelector('button').addEventListener('click', function () { m.fitBounds([[all[0], all[1]], [all[2], all[3]]], { padding: 24 }); });
       m.addControl({ onAdd: function () { return all7; }, onRemove: function () { all7.remove(); } }, 'top-right');
-      var gxc = document.createElement('div'); gxc.className = 'maplibregl-ctrl maplibregl-ctrl-group';
-      gxc.innerHTML = '<button type="button" class="gzm-all gzm-gx" aria-pressed="false">' + esc(L.g_gruix) + '</button>';
-      gxc.querySelector('button').addEventListener('click', function (e) { gzGruix(m, box, e.currentTarget); });
-      m.addControl({ onAdd: function () { return gxc; }, onRemove: function () { gxc.remove(); } }, 'top-right');
       zoneSelect(false);
       xema(m);
     });
