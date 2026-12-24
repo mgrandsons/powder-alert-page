@@ -1652,12 +1652,29 @@ function Map3D(box, o) {
         x.beginPath(); x.moveTo(8, 20); x.lineTo(13, 11); x.lineTo(16, 16); x.lineTo(18, 13); x.lineTo(22, 20); x.closePath(); x.fillStyle = '#ffffff'; x.fill();
         M.map.addImage('respin', x.getImageData(0, 0, 30, 30), { pixelRatio: 2 });
       }
-      var f = ST.filter(function (s) { return s.coord; }).map(function (s) { return { type: 'Feature', properties: { n: s.short || s.name }, geometry: { type: 'Point', coordinates: [s.coord[1], s.coord[0]] } }; });
+      var f = ST.filter(function (s) { return s.coord; }).map(function (s) { return { type: 'Feature', properties: { n: s.short || s.name, name: s.name }, geometry: { type: 'Point', coordinates: [s.coord[1], s.coord[0]] } }; });
       M.map.addSource('respins', { type: 'geojson', data: { type: 'FeatureCollection', features: f } });
       M.add({ id: 'res-pin', type: 'symbol', source: 'respins', maxzoom: 12.5, layout: { 'icon-image': 'respin', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'text-field': ['get', 'n'], 'text-font': ['Open Sans Semibold'], 'text-size': 12.5, 'text-anchor': 'left', 'text-offset': [0.95, 0], 'text-optional': true, 'text-padding': 4 }, paint: { 'text-color': '#0F3466', 'text-halo-color': 'rgba(255,255,255,.95)', 'text-halo-width': 1.6 } }, 'respin');
     }
     M.map.setLayoutProperty('res-pin', 'visibility', show ? 'visible' : 'none');
     fxStVis();
+    if (!M.pinClicks) { M.pinClicks = true; clickToResort('res-pin'); }
+  }
+  // A click on a resort's name flies to it, framing its ski area when its outline is known
+  function flyResort(name) {
+    var s = byName[name]; if (!s || !s.coord) { return; }
+    setSpin(false);
+    var dom = DX.pistes && (DX.pistes.dominis || []).filter(function (d) { return d[0] === DOMAIN[name]; })[0], cam = null;
+    if (dom && dom[1] && dom[1].length > 2) {
+      var b = new maplibregl.LngLatBounds(); dom[1].forEach(function (c) { b.extend([c[1], c[0]]); });
+      cam = M.map.cameraForBounds(b, { padding: 60 });
+    }
+    M.map.flyTo({ center: cam ? cam.center : [s.coord[1], s.coord[0]], zoom: cam ? Math.min(14, Math.max(12.6, cam.zoom)) : 13, pitch: 60, bearing: M.map.getBearing(), duration: 1800, essential: true });
+  }
+  function clickToResort(id) {
+    M.map.on('click', id, function (e) { var f = e.features && e.features[0]; if (f) { flyResort(f.properties.name); } });
+    M.map.on('mouseenter', id, function () { M.map.getCanvas().style.cursor = 'pointer'; });
+    M.map.on('mouseleave', id, function () { M.map.getCanvas().style.cursor = ''; });
   }
   // Resort names on the forecast map, only while the resort pins are hidden (otherwise each name would show twice)
   function fxStVis() {
@@ -1814,6 +1831,7 @@ function Map3D(box, o) {
       M.map.addSource('fxst', { type: 'geojson', data: fxStations() });
       M.add({ id: 'fx-st', type: 'symbol', source: 'fxst', layout: { visibility: 'none', 'text-field': ['get', 't'], 'text-font': ['Open Sans Semibold'], 'text-size': 12, 'text-anchor': 'top', 'text-offset': [0, 0.5], 'text-padding': 2 }, paint: { 'text-color': '#2A2723', 'text-halo-color': 'rgba(255,255,255,.95)', 'text-halo-width': 1.6 } }, 'fc');
       M.add({ id: 'fx-st-dot', type: 'circle', source: 'fxst', layout: { visibility: 'none' }, paint: { 'circle-radius': 3.5, 'circle-color': '#2A2723', 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 1.5, 'circle-pitch-alignment': 'viewport' } }, 'fc');
+      clickToResort('fx-st'); clickToResort('fx-st-dot');
       fxShow();
     }).catch(function () { if (fxBox) { fxBox.querySelector('.m3-fx-when').textContent = L.fx_fail; } });
   }
@@ -1849,7 +1867,7 @@ function Map3D(box, o) {
   function fxStations() {
     var F = M.fx.F, k = M.fx.k;
     return { type: 'FeatureCollection', features: ST.filter(function (s) { return s.coord; }).map(function (s) {
-      return { type: 'Feature', properties: { t: s.short }, geometry: { type: 'Point', coordinates: [s.coord[1], s.coord[0]] } };
+      return { type: 'Feature', properties: { t: s.short, name: s.name }, geometry: { type: 'Point', coordinates: [s.coord[1], s.coord[0]] } };
     }) };
   }
   function fxWhen(k, o) { var F = M.fx.F; return new Intl.DateTimeFormat(L.loc, Object.assign({ timeZone: 'Europe/Madrid' }, o)).format(new Date(F.ts[k] * 1000)); }
