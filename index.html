@@ -1086,7 +1086,7 @@ function J(u) {
   return JC[u];
 }
 var PCOL = { novice: '#2E9E44', easy: '#1F6FE0', intermediate: '#D7263D', advanced: '#111111', expert: '#111111', freeride: '#E3A008', other: '#7A7A7A' };
-var ORDER = ['sun', 'snow', 'gruix', 'fx', 'slope', 'pistes', 'routes', 'c2c', 'desc', 'peaks', 'fc', 'cams', 'pins'];
+var ORDER = ['sun', 'snow', 'gruix', 'fx', 'slope', 'pistes', 'routes', 'c2c', 'desc', 'peaks', 'respin', 'fc', 'cams', 'pins'];
 var SLOPE = [[45, [126, 34, 206]], [40, [214, 40, 40]], [35, [240, 128, 0]], [30, [245, 210, 10]]];
 var SUNC = [[0, [58, 52, 140]], [2, [60, 110, 190]], [4, [143, 179, 217]], [6, [242, 213, 138]], [8, [240, 160, 64]], [9.5, [217, 98, 43]]];
 function lerpC(stops, v) {
@@ -1439,7 +1439,7 @@ function Map3D(box, o) {
       var at = box.querySelector('.maplibregl-ctrl-attrib'); if (at) { at.classList.remove('maplibregl-compact-show'); at.removeAttribute('open'); }
       M.ready = true;
       M.map.setMinZoom(Math.min(areaMinZoom(M.map), M.map.getZoom()));
-      snowToday(); routes(); pistes(); peaks(); resorts(); c2cLoad(); fxInit();
+      snowToday(); routes(); pistes(); peaks(); resorts(); resPins(); c2cLoad(); fxInit();
       timeline();
       legend();
       if (o.onReady) { o.onReady(M); }
@@ -1628,7 +1628,6 @@ function Map3D(box, o) {
       M.add({ id: 'pistes-line', type: 'line', source: 'pistes', minzoom: 10.5, filter: ['!=', ['get', 't'], 'freeride'], layout: { visibility: pv, 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': pc, 'line-width': pw } }, 'pistes');
       M.add({ id: 'pistes-free', type: 'line', source: 'pistes', minzoom: 10.5, filter: ['==', ['get', 't'], 'freeride'], layout: { visibility: pv }, paint: { 'line-color': PCOL.freeride, 'line-width': pw, 'line-dasharray': [2, 1.5] } }, 'pistes');
       M.add({ id: 'pistes-name', type: 'symbol', source: 'pistes', minzoom: 13.5, layout: { visibility: pv, 'symbol-placement': 'line', 'text-field': ['get', 'n'], 'text-font': ['Open Sans Semibold'], 'text-size': 11, 'text-padding': 6 }, paint: { 'text-color': '#2A2723', 'text-halo-color': 'rgba(255,255,255,.92)', 'text-halo-width': 1.4 } }, 'pistes');
-      M.add({ id: 'dom-name', type: 'symbol', source: 'dom-lab', minzoom: 9.3, maxzoom: 12.5, layout: { visibility: pv, 'text-field': ['get', 'n'], 'text-font': ['Open Sans Semibold'], 'text-size': 12, 'text-max-width': 8 }, paint: { 'text-color': '#0F3466', 'text-halo-color': 'rgba(255,255,255,.95)', 'text-halo-width': 1.6 } }, 'pistes');
       M.map.on('click', 'pistes-line', pistePop);
       M.map.on('click', 'pistes-free', pistePop);
       ['pistes-line', 'pistes-free'].forEach(function (id) {
@@ -1640,6 +1639,24 @@ function Map3D(box, o) {
   function pistePop(e) {
     var p = e.features[0].properties;
     new maplibregl.Popup({ maxWidth: '260px' }).setLngLat(e.lngLat).setHTML('<div class="m3-pop"><b>' + esc(p.n || '–') + '</b> <span class="tag t-' + esc(p.t) + '">' + esc(L.diff[p.t] || p.t) + '</span><div class="note">© OpenStreetMap</div></div>').addTo(M.map);
+  }
+  // ----- resorts as named pins when zoomed out, while ski runs or ski-touring routes are shown; closer in, each run has its name -----
+  function resPins() {
+    if (!M.ready) { return; }
+    var show = !!(M.on.pistes || M.on.routes);
+    if (!M.map.getLayer('res-pin')) {
+      if (!show) { return; }
+      if (!M.map.hasImage('respin')) {
+        var c = document.createElement('canvas'); c.width = 30; c.height = 30; var x = c.getContext('2d');
+        x.beginPath(); x.arc(15, 15, 12, 0, Math.PI * 2); x.fillStyle = '#1F5F99'; x.fill(); x.lineWidth = 3; x.strokeStyle = '#ffffff'; x.stroke();
+        x.beginPath(); x.moveTo(8, 20); x.lineTo(13, 11); x.lineTo(16, 16); x.lineTo(18, 13); x.lineTo(22, 20); x.closePath(); x.fillStyle = '#ffffff'; x.fill();
+        M.map.addImage('respin', x.getImageData(0, 0, 30, 30), { pixelRatio: 2 });
+      }
+      var f = ST.filter(function (s) { return s.coord; }).map(function (s) { return { type: 'Feature', properties: { n: s.short || s.name }, geometry: { type: 'Point', coordinates: [s.coord[1], s.coord[0]] } }; });
+      M.map.addSource('respins', { type: 'geojson', data: { type: 'FeatureCollection', features: f } });
+      M.add({ id: 'res-pin', type: 'symbol', source: 'respins', maxzoom: 12.5, layout: { 'icon-image': 'respin', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'text-field': ['get', 'n'], 'text-font': ['Open Sans Semibold'], 'text-size': 12.5, 'text-anchor': 'left', 'text-offset': [0.95, 0], 'text-optional': true, 'text-padding': 4 }, paint: { 'text-color': '#0F3466', 'text-halo-color': 'rgba(255,255,255,.95)', 'text-halo-width': 1.6 } }, 'respin');
+    }
+    M.map.setLayoutProperty('res-pin', 'visibility', show ? 'visible' : 'none');
   }
   // ----- peaks (OpenStreetMap, via nivomarti): the highest first, the rest appear as you zoom in -----
   function peaks() {
@@ -1736,7 +1753,7 @@ function Map3D(box, o) {
       else if (ly === 'c2c') { vis('c2c', M.on.c2c); relief(); c2cLoad(); }
       else if (ly === 'gruix') { vis('gruix', M.on.gruix); gxLayer(); }
       else { vis(ly, M.on[ly]); }
-      legend(); return;
+      resPins(); legend(); return;
     }
     var lh = e.target.closest('.m3-lh');
     if (lh) { var lg = lh.parentNode; lg.classList.toggle('shut'); lh.setAttribute('aria-expanded', String(!lg.classList.contains('shut'))); return; }
